@@ -12,24 +12,32 @@ DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'data', 'fingo.db')
 
 def get_connection():
     """
-    Crea y devuelve una conexión a la base de datos SQLite.
+    Creates and returns a connection to the SQLite database.
+    
+    The connection is configured with row_factory set to sqlite3.Row,
+    allowing row access by column names like a dictionary.
     
     Returns:
-        sqlite3.Connection: Objeto de conexión con row_factory configurado
-                            para devolver filas como diccionarios.
+        sqlite3.Connection: Database connection object.
     """
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 def init_db():
-    # Ensure data directory exists
+    """
+    Initializes the database schema and seeds initial data.
+    
+    Creates the 'users' and 'transactions' tables if they don't exist.
+    Also ensures a default 'admin' user is present for initial access.
+    """
+    # Ensure the data directory exists to avoid FileNotFoundError
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     
     conn = get_connection()
     cursor = conn.cursor()
     
-    # Create users table
+    # Define the 'users' table structure
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,7 +47,7 @@ def init_db():
     )
     ''')
     
-    # Create transactions table
+    # Define the 'transactions' table structure
     cursor.execute('''
     CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,7 +60,7 @@ def init_db():
     )
     ''')
     
-    # Insert default admin user if not exists
+    # Seed the database with a default admin user if the table is empty
     cursor.execute("SELECT * FROM users WHERE username = 'admin'")
     if not cursor.fetchone():
         cursor.execute("INSERT INTO users (username, password, full_name) VALUES (?, ?, ?)",
@@ -62,5 +70,6 @@ def init_db():
     conn.close()
 
 if __name__ == "__main__":
+    # Self-test block to initialize the database from the command line
     init_db()
     print("Database initialized successfully at", DB_PATH)
