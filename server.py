@@ -43,6 +43,8 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
         """
         if self.path == '/api/login':
             self.handle_login()
+        elif self.path == '/api/register':
+            self.handle_register()
         elif self.path == '/api/transactions':
             self.handle_create_transaction()
         elif self.path == '/api/transactions/delete':
@@ -84,10 +86,13 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_login(self):
         """
-        Processes user login requests.
+        Procesa las solicitudes de inicio de sesión de usuario.
         
-        Fetches user credentials from the JSON payload and validates them
-        against the SQLite database.
+        Flujo:
+        1. Extrae 'username' y 'password' del cuerpo de la petición (JSON).
+        2. Consulta la base de datos SQLite buscando una coincidencia exacta.
+        3. Si el usuario existe, devuelve sus datos básicos con éxito.
+        4. Si no, devuelve un error 401 de autenticación.
         """
         data = self.get_post_data()
         username = data.get('username')
@@ -95,11 +100,13 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
         
         conn = get_connection()
         cursor = conn.cursor()
+        # Consulta segura parametrizada para evitar inyección SQL
         cursor.execute("SELECT * FROM users WHERE username = ? AND password = ?", (username, password))
         user = cursor.fetchone()
         conn.close()
         
         if user:
+            # Respuesta exitosa: permite al frontend redirigir al dashboard
             self.send_json({
                 "success": True,
                 "user": {
@@ -109,7 +116,40 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
                 }
             })
         else:
+            # Error de autenticación: el frontend mostrará un mensaje de error
             self.send_json({"success": False, "message": "Credenciales inválidas"}, status=401)
+
+    def handle_register(self):
+        """
+        Procesa el registro de un nuevo usuario en la plataforma.
+        
+        Flujo:
+        1. Valida que todos los campos requeridos estén presentes.
+        2. Intenta insertar el nuevo registro en la tabla 'users'.
+        3. Si el nombre de usuario ya existe, el UNIQUE constraint de la BD lanzará una excepción.
+        4. Devuelve éxito o error según el resultado de la operación.
+        """
+        data = self.get_post_data()
+        username = data.get('username')
+        password = data.get('password')
+        full_name = data.get('full_name')
+
+        if not username or not password or not full_name:
+            return self.send_json({"success": False, "message": "Todos los campos son obligatorios"}, status=400)
+
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            # Inserción de los datos del nuevo usuario
+            cursor.execute("INSERT INTO users (username, password, full_name) VALUES (?, ?, ?)", 
+                           (username, password, full_name))
+            conn.commit()
+            self.send_json({"success": True, "message": "Usuario registrado exitosamente"})
+        except Exception as e:
+            # Manejo de excepciones (ej. nombre de usuario duplicado)
+            self.send_json({"success": False, "message": "El nombre de usuario ya existe o hubo un error"}, status=400)
+        finally:
+            conn.close()
 
     def handle_list_transactions(self):
         """

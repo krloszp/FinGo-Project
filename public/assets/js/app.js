@@ -13,7 +13,33 @@ const editModal = document.getElementById('edit-modal');
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('display-name').textContent = user.full_name;
     loadTransactions();
+    checkWelcome();
 });
+
+function checkWelcome() {
+    // Verificamos si la bandera de bienvenida está activa en sessionStorage
+    if (sessionStorage.getItem('fingo_welcome') === 'true') {
+        const toast = document.getElementById('welcome-toast');
+        const userNameEl = document.getElementById('welcome-user-name');
+        
+        if (toast && userNameEl) {
+            userNameEl.textContent = `Acceso autorizado para ${user.full_name}`;
+            
+            // Mostramos el mensaje con la clase CSS
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 500);
+
+            // Se cierra automáticamente después de 4 segundos
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4500);
+        }
+        
+        // Eliminamos la bandera para que no aparezca en cada recarga
+        sessionStorage.removeItem('fingo_welcome');
+    }
+}
 
 async function loadTransactions() {
     try {

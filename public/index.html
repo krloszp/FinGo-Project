@@ -37,10 +37,30 @@
         </form>
 
         <footer class="login-footer">
-          <p class="text-dim">
-            ¿Nuevo en el 2026? <a href="#" class="neon-text">Crea tu cuenta</a>
+          <p class="text-dim" id="toggle-text">
+            ¿Nuevo en el 2026? <a href="#" class="neon-text" id="show-register">Crea tu cuenta</a>
           </p>
         </footer>
+
+        <!-- Formulario de Registro (Oculto por defecto) -->
+        <form id="register-form" class="login-form" style="display: none;">
+          <div class="input-group">
+            <label for="reg-fullname">Nombre Completo</label>
+            <input type="text" id="reg-fullname" placeholder="Ej. Juan Pérez" required />
+          </div>
+          <div class="input-group">
+            <label for="reg-username">Usuario Estelar</label>
+            <input type="text" id="reg-username" placeholder="Elige tu alias" required />
+          </div>
+          <div class="input-group">
+            <label for="reg-password">Clave de Acceso</label>
+            <input type="password" id="reg-password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="neon-button">Registrarse</button>
+          <p class="text-dim" style="margin-top: 1rem; font-size: 0.9rem;">
+            ¿Ya tienes cuenta? <a href="#" class="neon-text" id="show-login">Inicia Sesión</a>
+          </p>
+        </form>
       </main>
     </div>
 

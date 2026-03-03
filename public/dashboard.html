@@ -17,6 +17,17 @@
         </div>
     </nav>
 
+    <!-- Mensaje de Bienvenida (Se activa tras login) -->
+    <div id="welcome-toast" class="glass welcome-toast">
+        <div class="toast-content">
+            <span class="toast-icon">🚀</span>
+            <div class="toast-text">
+                <h4 class="orbitron">¡Bienvenido de vuelta!</h4>
+                <p id="welcome-user-name">Acceso autorizado al sistema FinGo!</p>
+            </div>
+        </div>
+    </div>
+
     <main class="dashboard-container">
         <!-- Stats Row -->
         <section class="stats-grid animate-fade-in" style="animation-delay: 0.2s;">
@@ -242,6 +253,42 @@
             color: var(--text-dim);
             font-size: 0.85rem;
             text-transform: uppercase;
+        }
+
+        /* Welcome Toast Styles */
+        .welcome-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--primary-neon);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .welcome-toast.show {
+            transform: translateX(0);
+        }
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .toast-icon {
+            font-size: 2rem;
+        }
+        .toast-text h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+            color: var(--primary-neon);
+        }
+        .toast-text p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
         }
 
         @media (max-width: 768px) {
