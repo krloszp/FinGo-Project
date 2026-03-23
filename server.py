@@ -49,6 +49,10 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_create_transaction()
         elif self.path == '/api/transactions/delete':
             self.handle_delete_transaction()
+        elif self.path == '/api/goals':
+            self.handle_create_goal()
+        elif self.path == '/api/goals/delete':
+            self.handle_delete_goal()
         else:
             self.send_error(404, "Endpoint not found")
 
@@ -56,8 +60,13 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
         """
         Handles GET requests, routing API calls or serving static files.
         """
-        if self.path == '/api/transactions':
+        parsed_path = urllib.parse.urlparse(self.path)
+        if parsed_path.path == '/api/transactions':
             self.handle_list_transactions()
+        elif parsed_path.path == '/api/goals':
+            self.handle_list_goals()
+        elif parsed_path.path == '/api/tips':
+            self.handle_list_tips()
         else:
             super().do_GET()
 
@@ -154,10 +163,20 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
     def handle_list_transactions(self):
         """
         Returns a list of all transactions stored in the database.
+        Optionally filters by user_id if provided in the query string.
         """
+        parsed_path = urllib.parse.urlparse(self.path)
+        params = urllib.parse.parse_qs(parsed_path.query)
+        user_id = params.get('user_id', [None])[0]
+
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM transactions ORDER BY date DESC")
+        
+        if user_id:
+            cursor.execute("SELECT * FROM transactions WHERE user_id = ? ORDER BY date DESC", (user_id,))
+        else:
+            cursor.execute("SELECT * FROM transactions ORDER BY date DESC")
+            
         rows = cursor.fetchall()
         conn.close()
         
@@ -167,9 +186,6 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
     def handle_create_transaction(self):
         """
         Creates or updates a financial transaction.
-        
-        If an 'id' is provided in the payload, the transaction is updated.
-        Otherwise, a new record is inserted.
         """
         data = self.get_post_data()
         conn = get_connection()
@@ -178,13 +194,13 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
         if 'id' in data and data['id']:
             # Update existing transaction
             cursor.execute('''
-                UPDATE transactions SET description=?, amount=?, type=?, date=? WHERE id=?
-            ''', (data['description'], data['amount'], data['type'], data['date'], data['id']))
+                UPDATE transactions SET description=?, amount=?, type=?, date=?, user_id=? WHERE id=?
+            ''', (data['description'], data['amount'], data['type'], data['date'], data.get('user_id'), data['id']))
         else:
             # Create new transaction
             cursor.execute('''
-                INSERT INTO transactions (description, amount, type, date) VALUES (?, ?, ?, ?)
-            ''', (data['description'], data['amount'], data['type'], data['date']))
+                INSERT INTO transactions (description, amount, type, date, user_id) VALUES (?, ?, ?, ?, ?)
+            ''', (data['description'], data['amount'], data['type'], data['date'], data.get('user_id')))
             
         conn.commit()
         conn.close()
@@ -192,15 +208,86 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_delete_transaction(self):
         """
-        Deletes a transaction based on the provided ID.
+        Deletes a transaction based on the provided ID and user_id.
+        """
+        data = self.get_post_data()
+        user_id = data.get('user_id')
+        if not user_id:
+             return self.send_json({"success": False, "message": "user_id is required"}, status=400)
+             
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM transactions WHERE id = ? AND user_id = ?", (data['id'], user_id))
+        conn.commit()
+        conn.close()
+        self.send_json({"success": True})
+
+    def handle_list_goals(self):
+        """
+        Lists savings goals for a specific user.
+        """
+        parsed_path = urllib.parse.urlparse(self.path)
+        params = urllib.parse.parse_qs(parsed_path.query)
+        user_id = params.get('user_id', [None])[0]
+
+        if not user_id:
+            return self.send_json({"success": False, "message": "user_id is required"}, status=400)
+
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM goals WHERE user_id = ?", (user_id,))
+        rows = cursor.fetchall()
+        conn.close()
+        
+        self.send_json([dict(row) for row in rows])
+
+    def handle_create_goal(self):
+        """
+        Creates or updates a savings goal.
+        """
+        data = self.get_post_data()
+        user_id = data.get('user_id')
+        if not user_id:
+            return self.send_json({"success": False, "message": "user_id is required"}, status=400)
+
+        conn = get_connection()
+        cursor = conn.cursor()
+        
+        if 'id' in data and data['id']:
+            cursor.execute('''
+                UPDATE goals SET name=?, target_amount=?, current_amount=?, deadline=? WHERE id=? AND user_id=?
+            ''', (data['name'], data['target_amount'], data.get('current_amount', 0), data.get('deadline'), data['id'], user_id))
+        else:
+            cursor.execute('''
+                INSERT INTO goals (user_id, name, target_amount, current_amount, deadline) VALUES (?, ?, ?, ?, ?)
+            ''', (user_id, data['name'], data['target_amount'], data.get('current_amount', 0), data.get('deadline')))
+            
+        conn.commit()
+        conn.close()
+        self.send_json({"success": True})
+
+    def handle_delete_goal(self):
+        """
+        Deletes a savings goal.
         """
         data = self.get_post_data()
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM transactions WHERE id = ?", (data['id'],))
+        cursor.execute("DELETE FROM goals WHERE id = ? AND user_id = ?", (data['id'], data.get('user_id')))
         conn.commit()
         conn.close()
         self.send_json({"success": True})
+
+    def handle_list_tips(self):
+        """
+        Returns the list of financial tips.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM tips")
+        rows = cursor.fetchall()
+        conn.close()
+        self.send_json([dict(row) for row in rows])
 
 if __name__ == "__main__":
     # Initialize the database schema and default records

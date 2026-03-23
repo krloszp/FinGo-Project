@@ -59,6 +59,39 @@ def init_db():
         FOREIGN KEY (user_id) REFERENCES users (id)
     )
     ''')
+
+    # Define the 'goals' table structure
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        name TEXT NOT NULL,
+        target_amount REAL NOT NULL,
+        current_amount REAL DEFAULT 0,
+        deadline TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id)
+    )
+    ''')
+
+    # Define the 'tips' table structure
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS tips (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        category TEXT NOT NULL
+    )
+    ''')
+
+    # Seed initial tips if empty
+    cursor.execute("SELECT COUNT(*) FROM tips")
+    if cursor.fetchone()[0] == 0:
+        tips_data = [
+            ("Ahorro Inteligente", "Regla del 50/30/20: 50% necesidades, 30% deseos, 20% ahorro.", "General"),
+            ("Inversión Temprana", "El interés compuesto es tu mejor amigo. Empieza hoy mismo.", "Inversión"),
+            ("Fondo de Emergencia", "Mantén de 3 a 6 meses de gastos básicos protegidos.", "Seguridad")
+        ]
+        cursor.executemany("INSERT INTO tips (title, content, category) VALUES (?, ?, ?)", tips_data)
     
     # Seed the database with a default admin user if the table is empty
     cursor.execute("SELECT * FROM users WHERE username = 'admin'")

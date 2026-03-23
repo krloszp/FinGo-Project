@@ -43,7 +43,7 @@ function checkWelcome() {
 
 async function loadTransactions() {
     try {
-        const response = await fetch('/api/transactions');
+        const response = await fetch(`/api/transactions?user_id=${user.id}`);
         transactions = await response.json();
         updateUI();
     } catch (error) {
@@ -56,6 +56,7 @@ transactionForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     
     const payload = {
+        user_id: user.id,
         description: document.getElementById('t-desc').value,
         amount: parseFloat(document.getElementById('t-amount').value),
         type: document.getElementById('t-type').value,
@@ -81,6 +82,7 @@ editForm.addEventListener('submit', async (e) => {
     
     const payload = {
         id: parseInt(document.getElementById('edit-id').value),
+        user_id: user.id,
         description: document.getElementById('edit-desc').value,
         amount: parseFloat(document.getElementById('edit-amount').value),
         type: document.getElementById('edit-type').value,
