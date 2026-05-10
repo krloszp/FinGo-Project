@@ -1,0 +1,128 @@
+import pandas as pd
+
+data = [
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Registro de usuario exitoso",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba funcional para verificar que un usuario nuevo puede registrarse en la plataforma llenando todos los campos requeridos.",
+        "Ambiente o entorno de prueba": "Navegador Web (Chrome/Edge/Firefox), SO (Windows/Linux/macOS), Servidor Local Python",
+        "Herramienta utilizada": "Pruebas Manuales / Selenium",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "001",
+        "Salida esperada": "El sistema registra el usuario en la base de datos y redirige a la pantalla de inicio de sesión con un mensaje de éxito.",
+        "Salida obtenida": "Usuario registrado exitosamente en la base de datos y redirección correcta.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura de pantalla del mensaje de registro exitoso y registro en base de datos SQLite.",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Registro con datos incompletos",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba de validación para asegurar que el sistema no permite el registro si faltan campos obligatorios.",
+        "Ambiente o entorno de prueba": "Navegador Web (Chrome/Edge/Firefox), SO (Windows/Linux/macOS)",
+        "Herramienta utilizada": "Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "002",
+        "Salida esperada": "El sistema muestra alertas de validación HTML5 indicando qué campos son obligatorios y no realiza el registro en la BD.",
+        "Salida obtenida": "Múltiples alertas de validación se disparan impidiendo el envío del formulario.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura de pantalla de las alertas de campo requerido ('Please fill out this field').",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Inicio de sesión exitoso",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba funcional para verificar que un usuario registrado puede acceder a su panel de control ingresando credenciales correctas.",
+        "Ambiente o entorno de prueba": "Navegador Web (Chrome), Localhost Python",
+        "Herramienta utilizada": "Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "003",
+        "Salida esperada": "El sistema valida las credenciales y da acceso al panel principal (Dashboard), cargando los datos del usuario.",
+        "Salida obtenida": "Acceso concedido al dashboard. Mensaje de bienvenida desplegado.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura del dashboard del usuario tras iniciar sesión exitosamente.",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Inicio de sesión fallido por credenciales inválidas",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba de seguridad/funcional para constatar que no se permite el acceso al intentar autenticarse con correo o contraseña incorrectos.",
+        "Ambiente o entorno de prueba": "Navegador Web (Chrome), Localhost Python",
+        "Herramienta utilizada": "Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "004",
+        "Salida esperada": "El sistema deniega el acceso, permanece en la vista de Login y muestra la alerta 'Invalid credentials' o similar.",
+        "Salida obtenida": "Acceso denegado con mensaje de error explícito.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura de la alerta en pantalla denegando el acceso.",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Agregar nuevo ingreso asociado al usuario",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba funcional para asegurar la correcta inserción de un registro de ingreso económico dentro del perfil de usuario.",
+        "Ambiente o entorno de prueba": "Navegador Web, Localhost",
+        "Herramienta utilizada": "Selenium WebDriver / Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "005",
+        "Salida esperada": "El ingreso se guarda en la BD, la tabla de transacciones se actualiza y el saldo total (balance) incrementa visualmente.",
+        "Salida obtenida": "Registro exitoso e impacto inmediato en el balance total (DOM update).",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura del antes y el después en el balance y tabla de historial.",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Agregar nuevo gasto y disminución del balance",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba funcional para verificar el flujo de registro de un gasto o egreso desde el formulario del Dashboard.",
+        "Ambiente o entorno de prueba": "Navegador Web, Localhost",
+        "Herramienta utilizada": "Selenium WebDriver / Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "006",
+        "Salida esperada": "El gasto se registra correctamente, el balance total disminuye su valor y el registro aparece en la lista de movimientos recientes con color rojo o indicador negativo.",
+        "Salida obtenida": "Gasto agregado, balance actualizado de forma asíncrona sin errores.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Baja",
+        "Evidencia": "Captura del Dashboard que demuestre la nueva fila de 'Gasto' y el saldo menor.",
+        "Firma de aprobación": "__________________"
+    },
+    {
+        "Nombre del proyecto": "FinGo!",
+        "Nombre del caso de prueba": "Prevención de Inyección SQL en Inicio de Sesión",
+        "Fecha de revisión": "25/03/2026",
+        "Descripción del caso de prueba": "Prueba de seguridad inyectando sentencias SQL básicas (ej. ' OR 1=1 --) en los campos de correo y contraseña para confirmar una validación parametrizada en la BD.",
+        "Ambiente o entorno de prueba": "Navegador Web, Servidor Local Python, SQLite",
+        "Herramienta utilizada": "Pruebas Manuales",
+        "Autor del caso de prueba": "Analista QA",
+        "Número de caso": "007",
+        "Salida esperada": "El backend procesa la entrada como string literal, la consulta falla controladamente y el acceso es denegado por credenciales inválidas sin revelar errores FATAL o de sintaxis.",
+        "Salida obtenida": "Acceso denegado, comportamiento seguro constatado.",
+        "Resultado": "Aprobado",
+        "Seguimiento": "N/A",
+        "Severidad": "Alta",
+        "Evidencia": "Capturas del intento de inyección y respuesta estándar de credenciales inválidas.",
+        "Firma de aprobación": "__________________"
+    }
+
+]
+
+df = pd.DataFrame(data)
+df.to_excel('docs/Diseno_Casos_de_Prueba_FinGo.xlsx', index=False)
+print("Excel file created successfully")

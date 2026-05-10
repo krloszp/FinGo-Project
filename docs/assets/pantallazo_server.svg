@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200">
+  <rect width="100%" height="100%" fill="#1e1e1e" rx="10"/>
+  <circle cx="20" cy="20" r="6" fill="#ff5f56"/>
+  <circle cx="40" cy="20" r="6" fill="#ffbd2e"/>
+  <circle cx="60" cy="20" r="6" fill="#27c93f"/>
+  <text x="20" y="55" font-family="monospace" font-size="14" fill="#00ff00">ubuntu@machine:~/Documentos/Proyectos/FinGo!$ python3 server.py</text>
+  <text x="20" y="80" font-family="monospace" font-size="14" fill="#cccccc">Server FinGo! 2026 running at http://localhost:8000</text>
+  <text x="20" y="105" font-family="monospace" font-size="14" fill="#cccccc">127.0.0.1 - - [18/Mar/2026 09:28:50] "GET /api/tips HTTP/1.1" 200 -</text>
+  <text x="20" y="130" font-family="monospace" font-size="14" fill="#cccccc">127.0.0.1 - - [18/Mar/2026 09:28:50] "POST /api/login HTTP/1.1" 401 -</text>
+  <text x="20" y="155" font-family="monospace" font-size="14" fill="#cccccc">127.0.0.1 - - [18/Mar/2026 09:28:50] "POST /api/register HTTP/1.1" 400 -</text>
+</svg>

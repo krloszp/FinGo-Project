@@ -37,6 +37,16 @@ class FinGoHandler(http.server.SimpleHTTPRequestHandler):
         relpath = os.path.relpath(path, os.getcwd())
         return os.path.join(PUBLIC_DIR, relpath)
 
+    def end_headers(self):
+        """
+        Sends headers along with a 'Cache-Control: no-cache' to avoid browser caching
+        during local development.
+        """
+        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        self.send_header('Pragma', 'no-cache')
+        self.send_header('Expires', '0')
+        super().end_headers()
+
     def do_POST(self):
         """
         Handles POST requests by routing them to the appropriate API handler.
