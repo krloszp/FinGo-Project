@@ -15,4 +15,5 @@ then
 fi
 
 # Iniciar el servidor
+cd backend
 python3 server.py

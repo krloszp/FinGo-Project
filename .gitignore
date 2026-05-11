@@ -3,3 +3,10 @@ __pycache__/
 venv/
 target/
 data/fingo.db
+backend/data/fingo.db
+server.log
+server.pid
+tmp_venv/
+.idea/
+.gradle/
+*.iml
