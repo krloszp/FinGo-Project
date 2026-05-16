@@ -191,7 +191,7 @@ function updateUI() {
   expenseEl.textContent = `$${expense.toLocaleString('de-DE')}`;
 
   updateChart(income, expense);
-  generateAdvice();
+  // generateAdvice(); // Desactivado por requerimiento: ya no es automático
 }
 
 function updateChart(income, expense) {
@@ -288,49 +288,68 @@ function closeModal() {
   editModal.style.display = "none";
 }
 
-// Innovación: Asesor IA 2026
-async function generateAdvice() {
-  const advisorContainer = document.getElementById("tips-container");
-  const advisorContent = document.getElementById("advisor-content");
+// --- SISTEMA DE CHAT IA ---
+function handleChatKey(e) {
+    if (e.key === 'Enter') {
+        askAI();
+    }
+}
 
-  if (transactions.length === 0) {
-    advisorContent.style.display = "block";
-    advisorContainer.innerHTML = "";
-    return;
-  }
+async function askAI() {
+    const inputEl = document.getElementById("chat-input");
+    const chatMessages = document.getElementById("chat-messages");
+    const question = inputEl.value.trim();
 
-  advisorContent.style.display = "none";
-  advisorContainer.innerHTML = `
-      <div class="tip-item">
-          <strong>🤖 Consultando al Asesor IA...</strong><br>
-          Analizando tus transacciones recientes...
-      </div>
-  `;
+    if (!question) return;
 
-  try {
-      console.log("DEBUG: Consultando IA para usuario:", user.id);
-      const response = await fetch("/api/advisor", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: parseInt(user.id) })
-      });
-      const data = await response.json();
-      
-      advisorContainer.innerHTML = `
-          <div class="tip-item">
-              <strong>🤖 Asesor IA FinGo!:</strong><br>
-              ${data.advice}
-          </div>
-      `;
-  } catch (error) {
-      console.error("Error al consultar IA:", error);
-      advisorContainer.innerHTML = `
-          <div class="tip-item">
-              <strong>🤖 Asesor IA FinGo!:</strong><br>
-              Error al conectar con la IA. Intenta más tarde.
-          </div>
-      `;
-  }
+    // Limpiar input
+    inputEl.value = "";
+
+    // Añadir mensaje del usuario a la interfaz
+    appendMessage('user', question);
+
+    // Añadir indicador de carga
+    const typingId = 'typing-' + Date.now();
+    const typingDiv = document.createElement('div');
+    typingDiv.id = typingId;
+    typingDiv.className = 'typing-indicator';
+    typingDiv.textContent = 'FinGo! AI está pensando...';
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+        const response = await fetch("/api/advisor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ 
+                user_id: parseInt(user.id),
+                question: question
+            })
+        });
+        const data = await response.json();
+        
+        // Quitar indicador de carga
+        const indicator = document.getElementById(typingId);
+        if (indicator) indicator.remove();
+
+        // Añadir respuesta de la IA
+        appendMessage('assistant', data.advice);
+
+    } catch (error) {
+        console.error("Error al consultar IA:", error);
+        const indicator = document.getElementById(typingId);
+        if (indicator) indicator.remove();
+        appendMessage('assistant', 'Lo siento, hubo un error de conexión. Intenta de nuevo.');
+    }
+}
+
+function appendMessage(role, text) {
+    const chatMessages = document.getElementById("chat-messages");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = `message ${role}`;
+    msgDiv.textContent = text;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 function logout() {

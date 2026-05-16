@@ -73,6 +73,7 @@ class DeleteGoalData(BaseModel):
 
 class AdvisorRequest(BaseModel):
     user_id: int
+    question: Optional[str] = None
 
 # --- Authentication Endpoints ---
 
@@ -207,35 +208,43 @@ def ai_advisor(data: AdvisorRequest):
     rows = cursor.fetchall()
     conn.close()
     
-    if not rows:
-        return {"advice": "Aún no tienes transacciones. ¡Registra tus primeros ingresos y gastos para recibir consejos personalizados!"}
+    if not data.question:
+        return {"advice": "Hola, soy tu asesor de FinGo!. ¿En qué puedo ayudarte hoy con tus finanzas?"}
+
+    tx_list = "\n".join([f"- {row['date']}: {row['description']} | {row['type']} | ${row['amount']}" for row in rows]) if rows else "No hay transacciones registradas aún."
     
-    tx_list = "\n".join([f"- {row['date']}: {row['description']} | {row['type']} | ${row['amount']}" for row in rows])
-    
+    # Prompt con restricciones estrictas
     prompt = f"""
-    Eres un asesor financiero experto en una app moderna llamada 'FinGo!'. 
-    Analiza estas transacciones recientes del usuario y dale un consejo financiero de 1 o 2 párrafos cortos. 
-    Sé motivador, identifica si gasta mucho o ahorra bien, y dale una sugerencia clara. No uses markdown complejo.
+    Eres 'FinGo! AI', un asistente experto en finanzas personales y gestión de datos dentro de la aplicación FinGo!.
     
-    Transacciones:
+    REGLAS CRÍTICAS:
+    1. SOLO responde preguntas sobre finanzas personales, ahorro, inversión, gastos y los datos registrados del usuario en FinGo!.
+    2. Si el usuario pregunta algo que NO sea de finanzas o sobre sus datos en FinGo!, responde EXACTAMENTE: "Lo siento, como asesor de FinGo!, solo puedo responder preguntas relacionadas con finanzas personales y tus datos registrados en la aplicación."
+    3. Utiliza los datos de transacciones del usuario proporcionados abajo para dar respuestas personalizadas si la pregunta lo requiere.
+    4. Sé motivador, profesional y directo. No uses markdown complejo.
+    5. Si el usuario no tiene transacciones, menciónalo cordialmente.
+
+    DATOS DEL USUARIO (Transacciones recientes):
     {tx_list}
+
+    PREGUNTA DEL USUARIO: 
+    {data.question}
     """
     
     if not api_key:
-        return {"advice": "El Asesor IA está desactivado porque no se encontró la clave GEMINI_API_KEY en el archivo .env. Configúrala para desbloquear el poder de la IA."}
+        return {"advice": "El Asesor IA está desactivado porque no se encontró la clave GEMINI_API_KEY en el archivo .env."}
     
     try:
-        # Usamos gemini-2.0-flash que es estable
         model = genai.GenerativeModel('gemini-2.0-flash')
         response = model.generate_content(prompt)
         advice = response.text
     except Exception as e:
         error_msg = str(e)
         if "429" in error_msg:
-            advice = "🌟 ¡Tu Asesor IA está descansando! Has alcanzado el límite de consultas gratuitas. Para seguir recibiendo consejos financieros ilimitados y personalizados, considera actualizar a la versión Premium de FinGo! o intenta de nuevo mañana."
+            advice = "🌟 Has alcanzado el límite de consultas gratuitas. Intenta de nuevo más tarde o mañana."
         else:
             print(f"CRITICAL AI ERROR: {error_msg}")
-            advice = f"Sigue registrando tus transacciones para mantener tus finanzas bajo control. (El asesor volverá pronto)."
+            advice = "Lo siento, tuve un problema al procesar tu consulta. Intenta de nuevo en unos momentos."
         
     return {"advice": advice.strip()}
 
